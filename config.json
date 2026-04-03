@@ -1,0 +1,23 @@
+{
+  "perception": {
+    "face_model_path": "models/face_landmarker.task",
+    "gesture_model_path": "models/gesture_recognizer.task",
+    "skip_frames": 2,
+    "min_confidence": 0.7
+  },
+  "processor": {
+    "mouse_acceleration": {
+      "base_gain": 1.5,
+      "threshold": 0.1,
+      "accel_factor": 2.0
+    },
+    "dead_zone": 0.02,
+    "filter_alpha": 0.3,
+    "click_threshold": 0.05
+  },
+  "display": {
+    "window_width": 1280,
+    "window_height": 720,
+    "show_debug_overlay": true
+  }
+}
