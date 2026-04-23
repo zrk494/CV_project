@@ -149,6 +149,10 @@ class Perception:
         output = self._extract_landmarks(face_result, gesture_result)
         output.fps = self.fps_counter
 
+        # Performance warning: check FPS at the end (every 60 frames)
+        if self.fps_counter < 20 and self.frame_count % 60 == 0:
+            print(f"警告：FPS 过低 ({self.fps_counter:.1f})，考虑降低分辨率")
+
         return output
 
     def _extract_landmarks(
