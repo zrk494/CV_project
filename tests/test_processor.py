@@ -110,41 +110,49 @@ class TestVector2D:
 
 
 class TestSignalFilter:
-    """测试指数移动平均滤波"""
+    """测试信号滤波器（Hamming/EMA）"""
 
     def test_initial_value(self):
-        """首次更新应直接返回原始值"""
-        f = SignalFilter(alpha=0.3)
-        v = Vector2D(1.0, 2.0)
-        result = f.update(v)
+        """首次更新应直接返回原始值（EMA 模式）"""
+        from src.utils.smoothing import SignalFilter, FilterConfig
 
-        assert result.x == 1.0
-        assert result.y == 2.0
+        config = FilterConfig(filter_type="ema", ema_alpha=0.3)
+        f = SignalFilter(config)
+        result = f.update(1.0, 2.0)
+
+        assert result[0] == 1.0
+        assert result[1] == 2.0
 
     def test_filtering_smooths_values(self):
-        """滤波应平滑连续值"""
-        f = SignalFilter(alpha=0.3)
+        """EMA 滤波应平滑连续值"""
+        from src.utils.smoothing import SignalFilter, FilterConfig
+
+        config = FilterConfig(filter_type="ema", ema_alpha=0.3)
+        f = SignalFilter(config)
 
         # 第一次更新
-        f.update(Vector2D(1.0, 1.0))
+        f.update(1.0, 1.0)
 
         # 第二次更新：应介于前值和新值之间
-        result = f.update(Vector2D(2.0, 2.0))
+        result = f.update(2.0, 2.0)
 
         # 新值 = 0.3 * 2.0 + 0.7 * 1.0 = 1.3
-        assert result.x == pytest.approx(1.3, abs=0.01)
-        assert result.y == pytest.approx(1.3, abs=0.01)
+        assert result[0] == pytest.approx(1.3, abs=0.01)
+        assert result[1] == pytest.approx(1.3, abs=0.01)
 
     def test_reset(self):
         """重置后应清除滤波状态"""
-        f = SignalFilter(alpha=0.3)
-        f.update(Vector2D(1.0, 1.0))
+        from src.utils.smoothing import SignalFilter, FilterConfig
+
+        config = FilterConfig(filter_type="ema", ema_alpha=0.3)
+        f = SignalFilter(config)
+        f.update(1.0, 1.0)
         f.reset()
 
         # 重置后首次更新应直接返回新值
-        result = f.update(Vector2D(5.0, 5.0))
-        assert result.x == 5.0
-        assert result.y == 5.0
+        result = f.update(5.0, 5.0)
+        assert result[0] == 5.0
+        assert result[1] == 5.0
 
 
 class TestDeadZone:

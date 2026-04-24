@@ -62,3 +62,27 @@ class Config:
     def display(self) -> dict[str, Any]:
         """显示层配置"""
         return self._config['display']
+    
+    def reload(self) -> None:
+        """热重载配置（从文件重新读取）
+        
+        用于运行时参数调整，无需重启程序
+        """
+        try:
+            old_config = self._config.copy()
+            self.load()
+            
+            if old_config != self._config:
+                import logging
+                logger = logging.getLogger("AuraControl.Config")
+                logger.info(f"配置已重载: {self.config_path}")
+            else:
+                import logging
+                logger = logging.getLogger("AuraControl.Config")
+                logger.debug("配置文件未变化")
+                
+        except Exception as e:
+            import logging
+            logger = logging.getLogger("AuraControl.Config")
+            logger.error(f"配置重载失败: {e}")
+            raise
